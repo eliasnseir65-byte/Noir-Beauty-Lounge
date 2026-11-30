@@ -125,26 +125,74 @@ footer .footer-brand{color:#e8bd94}
 <section class="booking" id="booking"><h2>Ready for your Noir moment?</h2><p>For more details or appointment booking, contact us on<br><strong>70 42 55 03</strong></p><a class="btn primary" href="https://wa.me/96170425503?text=Hello%20Noir%20Beauty%20Lounge%20%26%20Spa%2C%20I%27d%20like%20to%20book%20an%20appointment.">Message Us on WhatsApp</a></section>
 <footer><div class="footer-brand">Noir Beauty Lounge &amp; Spa</div><div>Beauty &amp; wellness for everyone</div><p>© <span id="year">2026</span> Noir Beauty Lounge &amp; Spa</p></footer>
 
+<style>
+.booking-confirm-backdrop{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(20,16,14,.68);backdrop-filter:blur(4px)}
+.booking-confirm-backdrop.is-visible{display:flex}
+.booking-confirm-dialog{width:min(100%,420px);padding:30px 26px;background:#fffaf6;border:1px solid #d8c5b8;border-radius:18px;box-shadow:0 20px 70px #0005;text-align:center;color:#49372f}
+.booking-confirm-dialog h3{margin:0 0 10px;font-size:20px;letter-spacing:.08em;text-transform:uppercase;color:#6f5142}
+.booking-confirm-dialog p{margin:0 0 22px;line-height:1.6;font-size:15px}
+.booking-confirm-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.booking-confirm-actions button{border:0;border-radius:999px;padding:12px 19px;font:inherit;font-size:14px;cursor:pointer}
+.booking-confirm-yes{background:#6f5142;color:#fff}
+.booking-confirm-no{background:#eee5df;color:#49372f}
+.booking-confirm-actions button:focus-visible{outline:2px solid #9a7969;outline-offset:3px}
+</style>
+<div class="booking-confirm-backdrop" id="bookingConfirm" role="dialog" aria-modal="true" aria-labelledby="bookingConfirmTitle" aria-describedby="bookingConfirmText">
+  <div class="booking-confirm-dialog">
+    <h3 id="bookingConfirmTitle">Continue to WhatsApp?</h3>
+    <p id="bookingConfirmText">Are you sure you want to continue to WhatsApp to book this service?</p>
+    <div class="booking-confirm-actions">
+      <button type="button" class="booking-confirm-yes" id="bookingConfirmYes">Yes, go to WhatsApp</button>
+      <button type="button" class="booking-confirm-no" id="bookingConfirmNo">Cancel</button>
+    </div>
+  </div>
+</div>
 <script>
+let pendingBookingUrl = '';
+const bookingConfirm = document.getElementById('bookingConfirm');
+const bookingConfirmText = document.getElementById('bookingConfirmText');
+const bookingConfirmYes = document.getElementById('bookingConfirmYes');
+const bookingConfirmNo = document.getElementById('bookingConfirmNo');
+let lastBookingTrigger = null;
 document.querySelectorAll('.price-row').forEach(function(row) {
-  row.setAttribute('role', 'link');
+  row.setAttribute('role', 'button');
   row.setAttribute('tabindex', '0');
   row.setAttribute('aria-label', 'Book ' + row.querySelector('span').textContent.trim());
 });
-function bookService(row) {
+function askBeforeBooking(row) {
   const service = row.querySelector('span').textContent.trim();
   const price = row.querySelector('strong').textContent.trim();
   const message = "Hello Noir Beauty Lounge & Spa! I'd like to book: " + service + " (" + price + ").";
-  window.open("https://wa.me/96170425503?text=" + encodeURIComponent(message), "_blank", "noopener");
+  pendingBookingUrl = "https://wa.me/96170425503?text=" + encodeURIComponent(message);
+  lastBookingTrigger = row;
+  bookingConfirmText.textContent = 'Are you sure you want to continue to WhatsApp to book ' + service + ' (' + price + ')?';
+  bookingConfirm.classList.add('is-visible');
+  bookingConfirmYes.focus();
+}
+function closeBookingConfirm() {
+  bookingConfirm.classList.remove('is-visible');
+  pendingBookingUrl = '';
+  if (lastBookingTrigger) lastBookingTrigger.focus();
 }
 document.querySelectorAll('.price-row').forEach(function(row) {
-  row.addEventListener('click', function() { bookService(row); });
+  row.addEventListener('click', function() { askBeforeBooking(row); });
   row.addEventListener('keydown', function(event) {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      bookService(row);
+      askBeforeBooking(row);
     }
   });
+});
+bookingConfirmYes.addEventListener('click', function() {
+  if (pendingBookingUrl) window.open(pendingBookingUrl, '_blank', 'noopener');
+  closeBookingConfirm();
+});
+bookingConfirmNo.addEventListener('click', closeBookingConfirm);
+bookingConfirm.addEventListener('click', function(event) {
+  if (event.target === bookingConfirm) closeBookingConfirm();
+});
+document.addEventListener('keydown', function(event) {
+  if (event.key === 'Escape' && bookingConfirm.classList.contains('is-visible')) closeBookingConfirm();
 });
 </script>
 

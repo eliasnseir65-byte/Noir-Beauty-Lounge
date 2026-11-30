@@ -99,14 +99,14 @@ footer .footer-brand{color:#e8bd94}
 <h1 class="brand">Noir <span>Beauty Lounge &amp; Spa</span></h1>
 <p class="tagline">Your beauty. Your ritual. Your moment.</p>
 <p class="tagline" style="font-size:15px;font-style:normal">A welcoming beauty and wellness experience for women and men.</p>
-<div class="header-cta"><a class="btn primary" href="#prices">Explore Our Prices</a><a class="btn secondary" href="https://wa.me/96170425503?text=Hello%20Noir%20Beauty%20Lounge%20%26%20Spa%2C%20I%27d%20like%20to%20book%20an%20appointment.">Book an Appointment</a></div>
+<div class="header-cta"><a class="btn primary" href="#prices">Explore Our Prices</a><a class="btn secondary" href="#" id="bookAppointmentCta">Book an Appointment</a></div>
 </header>
 <section class="christmas-voucher" id="christmas-gift-voucher" aria-label="Christmas gift voucher">
   <div class="xmas-kicker">✧ The season of giving ✧</div>
   <div class="voucher-seal">A little luxury, wrapped with love</div>
   <h2>Christmas Gift Voucher</h2>
   <p>Give someone special the gift of beauty, relaxation and a little Noir magic this Christmas. Make their holiday unforgettable with a Noir Beauty Lounge &amp; Spa Gift Voucher.</p>
-  <a class="voucher-cta" href="https://wa.me/96170425503?text=Hello%20Noir%20Beauty%20Lounge%20%26%20Spa%2C%20I%27d%20like%20to%20ask%20about%20a%20Christmas%20Gift%20Voucher." target="_blank" rel="noopener">Ask About Gift Vouchers</a>
+  <a class="voucher-cta" href="#" id="askGiftVoucherCta">Ask About Gift Vouchers</a>
   <div style="margin-top:17px;color:#f1d9a8;font-size:20px;letter-spacing:.25em" aria-hidden="true">🎄 ✨ 🎁 ✨ 🎄</div>
 </section>
 <nav><div class="navlinks"><a href="#home">Home</a><a href="#offers">Offers</a><a href="#nail-services">Nails</a><a href="#body-treatments">Massage &amp; Body</a><a href="#body-wax">Body Wax</a><a href="#face-wax-thread">Face</a><a href="#for-him">For Him</a><a href="#makeup-facial">Makeup &amp; Facial</a><a href="#lashes-eyebrows">Lashes</a><a href="#hair-services">Hair</a><a href="#location">Location</a></div></nav>
@@ -149,70 +149,79 @@ footer .footer-brand{color:#e8bd94}
   </div>
 </div>
 <script>
-(function () {
-  const bookingConfirm = document.getElementById('bookingConfirm');
-  const bookingConfirmText = document.getElementById('bookingConfirmText');
-  const bookingConfirmYes = document.getElementById('bookingConfirmYes');
-  const bookingConfirmNo = document.getElementById('bookingConfirmNo');
-  if (!bookingConfirm || !bookingConfirmText || !bookingConfirmYes || !bookingConfirmNo) return;
-
-  let pendingBookingUrl = '';
-  let lastBookingTrigger = null;
-
-  function showConfirmation(service, price, trigger) {
-    const message = "Hello Noir Beauty Lounge & Spa! I'd like to book: " + service + (price ? " (" + price + ")" : "") + ".";
-    pendingBookingUrl = 'https://wa.me/96170425503?text=' + encodeURIComponent(message);
-    lastBookingTrigger = trigger || null;
-    bookingConfirmText.textContent = 'Are you sure you want to continue to WhatsApp to book ' + service + (price ? ' (' + price + ')' : '') + '?';
-    bookingConfirm.classList.add('is-visible');
-    bookingConfirmYes.focus();
-  }
-
-  function closeConfirmation() {
-    bookingConfirm.classList.remove('is-visible');
-    pendingBookingUrl = '';
-    if (lastBookingTrigger && typeof lastBookingTrigger.focus === 'function') lastBookingTrigger.focus();
-  }
-
-  document.querySelectorAll('.price-row').forEach(function (row) {
-    const name = row.querySelector('span');
-    if (!name) return;
-    row.setAttribute('role', 'button');
-    row.setAttribute('tabindex', '0');
-    row.setAttribute('aria-label', 'Book ' + name.textContent.trim());
-    row.addEventListener('click', function () {
-      const priceEl = row.querySelector('strong');
-      showConfirmation(name.textContent.trim(), priceEl ? priceEl.textContent.trim() : '', row);
-    });
-    row.addEventListener('keydown', function (event) {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        row.click();
-      }
-    });
+let pendingBookingUrl = '';
+const bookingConfirm = document.getElementById('bookingConfirm');
+const bookingConfirmText = document.getElementById('bookingConfirmText');
+const bookingConfirmYes = document.getElementById('bookingConfirmYes');
+const bookingConfirmNo = document.getElementById('bookingConfirmNo');
+let lastBookingTrigger = null;
+document.querySelectorAll('.price-row').forEach(function(row) {
+  row.setAttribute('role', 'button');
+  row.setAttribute('tabindex', '0');
+  row.setAttribute('aria-label', 'Book ' + row.querySelector('span').textContent.trim());
+});
+function askBeforeBooking(row) {
+  const service = row.querySelector('span').textContent.trim();
+  const price = row.querySelector('strong').textContent.trim();
+  const message = "Hello Noir Beauty Lounge & Spa! I'd like to book: " + service + " (" + price + ").";
+  pendingBookingUrl = "https://wa.me/96170425503?text=" + encodeURIComponent(message);
+  lastBookingTrigger = row;
+  bookingConfirmText.textContent = 'Are you sure you want to continue to WhatsApp to book ' + service + ' (' + price + ')?';
+  bookingConfirm.classList.add('is-visible');
+  bookingConfirmYes.focus();
+}
+function closeBookingConfirm() {
+  bookingConfirm.classList.remove('is-visible');
+  pendingBookingUrl = '';
+  if (lastBookingTrigger) lastBookingTrigger.focus();
+}
+document.querySelectorAll('.price-row').forEach(function(row) {
+  row.addEventListener('click', function() { askBeforeBooking(row); });
+  row.addEventListener('keydown', function(event) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      askBeforeBooking(row);
+    }
   });
-
-  const offerButton = document.getElementById('bookLaserOffer');
-  if (offerButton) {
-    offerButton.addEventListener('click', function () {
-      showConfirmation('Special Laser Offer: Full Body Laser, Full Legs, Full Arms, Underarms & Full Bikini', '$50', offerButton);
-    });
-  }
-
-  bookingConfirmYes.addEventListener('click', function () {
-    if (!pendingBookingUrl) return;
-    const url = pendingBookingUrl;
-    closeConfirmation();
-    window.open(url, '_blank', 'noopener');
-  });
-  bookingConfirmNo.addEventListener('click', closeConfirmation);
-  bookingConfirm.addEventListener('click', function (event) {
-    if (event.target === bookingConfirm) closeConfirmation();
-  });
-  document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && bookingConfirm.classList.contains('is-visible')) closeConfirmation();
-  });
-})();
+});
+function askForWhatsAppConfirmation(message, description, trigger) {
+  pendingBookingUrl = 'https://wa.me/96170425503?text=' + encodeURIComponent(message);
+  lastBookingTrigger = trigger;
+  bookingConfirmText.textContent = 'Are you sure you want to continue to WhatsApp to ' + description + '?';
+  bookingConfirm.classList.add('is-visible');
+  bookingConfirmYes.focus();
+}
+const appointmentCta = document.getElementById('bookAppointmentCta');
+if (appointmentCta) appointmentCta.addEventListener('click', function(event) {
+  event.preventDefault();
+  askForWhatsAppConfirmation("Hello Noir Beauty Lounge & Spa! I'd like to book an appointment.", 'book an appointment', appointmentCta);
+});
+const giftVoucherCta = document.getElementById('askGiftVoucherCta');
+if (giftVoucherCta) giftVoucherCta.addEventListener('click', function(event) {
+  event.preventDefault();
+  askForWhatsAppConfirmation("Hello Noir Beauty Lounge & Spa! I'd like to ask about a Christmas Gift Voucher.", 'ask about a Christmas Gift Voucher', giftVoucherCta);
+});
+document.getElementById('bookLaserOffer').addEventListener('click', function() {
+  const service = 'Special Laser Offer: Full Body Laser, Full Legs, Full Arms, Underarms & Full Bikini';
+  const price = '$50';
+  const message = "Hello Noir Beauty Lounge & Spa! I'd like to book: " + service + " (" + price + ").";
+  pendingBookingUrl = 'https://wa.me/96170425503?text=' + encodeURIComponent(message);
+  lastBookingTrigger = this;
+  bookingConfirmText.textContent = 'Are you sure you want to continue to WhatsApp to book the Special Laser Offer ($50)?';
+  bookingConfirm.classList.add('is-visible');
+  bookingConfirmYes.focus();
+});
+bookingConfirmYes.addEventListener('click', function() {
+  if (pendingBookingUrl) window.open(pendingBookingUrl, '_blank', 'noopener');
+  closeBookingConfirm();
+});
+bookingConfirmNo.addEventListener('click', closeBookingConfirm);
+bookingConfirm.addEventListener('click', function(event) {
+  if (event.target === bookingConfirm) closeBookingConfirm();
+});
+document.addEventListener('keydown', function(event) {
+  if (event.key === 'Escape' && bookingConfirm.classList.contains('is-visible')) closeBookingConfirm();
+});
 </script>
 
 </body></html>

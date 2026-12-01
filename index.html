@@ -233,6 +233,9 @@ a:focus-visible,button:focus-visible{outline:3px solid #e4c77f;outline-offset:3p
 <nav><div class="navlinks"><a href="#home">Home</a><a href="#offers">Offers</a><a href="#nail-services">Nails</a><a href="#body-treatments">Massage &amp; Body</a><a href="#body-wax">Body Wax</a><a href="#face-wax-thread">Face</a><a href="#for-him">For Him</a><a href="#makeup-facial">Makeup &amp; Facial</a><a href="#lashes-eyebrows">Lashes</a><a href="#hair-services">Hair</a><a href="#location">Location</a></div></nav>
 <main id="prices">
 <div class="intro"><div class="eyebrow">Noir Beauty Lounge &amp; Spa</div><h1>Our Price List</h1><p>Discover our beauty, hair, nail and wellness services. Browse the menu below and contact us to ask a question or reserve your visit.</p></div>
+<button type="button" id="bookingCartJump" class="booking-cart-jump" aria-label="Go to your selected booking services" hidden>
+  <span aria-hidden="true">▤</span> <span>My selections</span> <strong id="bookingCartCount">0</strong>
+</button>
 <section id="bookingCart" class="booking-cart" aria-live="polite" hidden>
   <div class="booking-cart-heading"><div><span class="booking-cart-eyebrow">YOUR SELECTION</span><h2>Your Booking List</h2><p>Add all the services you want, then send them together in one WhatsApp message.</p></div><button type="button" id="clearBookingCart" class="cart-clear">Clear all</button></div>
   <ul id="bookingCartItems" class="booking-cart-items"></ul>
@@ -264,6 +267,13 @@ a:focus-visible,button:focus-visible{outline:3px solid #e4c77f;outline-offset:3p
 .booking-confirm-actions button:focus-visible{outline:2px solid #9a7969;outline-offset:3px}
 .offer-book-btn{display:block;width:100%;margin-top:15px;padding:13px 20px;border:0;border-radius:999px;background:#6f5142;color:#fff;font:inherit;font-size:14px;letter-spacing:.06em;cursor:pointer;transition:background .2s,transform .2s}.offer-book-btn:hover{background:#543d32;transform:translateY(-1px)}.offer-book-btn:focus-visible{outline:2px solid #9a7969;outline-offset:3px}
 
+
+.booking-cart-jump{position:fixed;top:18px;right:20px;z-index:9998;display:flex;align-items:center;gap:9px;padding:12px 16px;border:1px solid #e7c57d;border-radius:999px;background:linear-gradient(135deg,#e7ce91,#b99b60);color:#17130e;font:700 13px Arial,sans-serif;box-shadow:0 8px 26px #0008;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.booking-cart-jump:hover{transform:translateY(-2px);box-shadow:0 11px 30px #0009}
+.booking-cart-jump[hidden]{display:none}
+.booking-cart-jump>span:first-child{font-size:17px}
+.booking-cart-jump strong{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;border-radius:50%;background:#17130e;color:#f4d991;font-size:12px}
+@media(max-width:600px){.booking-cart-jump{top:10px;right:10px;padding:10px 12px;font-size:12px}}
 .booking-cart{margin:0 auto 26px;max-width:1100px;padding:22px;background:#211e21;border:1px solid #b89a61;border-radius:16px;color:#f8f2ea;box-shadow:0 10px 30px #0002}
 .booking-cart[hidden]{display:none}.booking-cart-heading{display:flex;justify-content:space-between;gap:15px;align-items:flex-start}.booking-cart-eyebrow{font-size:11px;letter-spacing:.18em;color:#e7c57d}.booking-cart-heading h2{margin:5px 0;font-size:22px;color:#f3e9dc}.booking-cart-heading p{margin:0;color:#d9ccc0;font-size:14px;line-height:1.5}.cart-clear{border:1px solid #8d7965;background:transparent;color:#f3e9dc;padding:8px 13px;border-radius:20px;cursor:pointer}.booking-cart-items{list-style:none;margin:16px 0;padding:0}.booking-cart-items li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #49434a;font-size:14px}.booking-cart-items li button{border:0;background:transparent;color:#e7c57d;text-decoration:underline;cursor:pointer;font:inherit;white-space:nowrap}.booking-cart-footer{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-top:14px;border-top:1px solid #665744}.booking-cart-footer>div{display:flex;flex-direction:column;gap:3px}.booking-cart-footer strong{font-size:22px;color:#e7c57d}.booking-cart-footer small{font-size:11px;color:#cbbcaf}.booking-cart-footer>button{border:0;border-radius:24px;background:#e7c57d;color:#211e21;font-weight:700;padding:13px 20px;cursor:pointer}.price-row.is-selected{background:rgba(198,138,89,.22);outline:1px solid #b89a61}.price-row.is-selected:after{content:'✓ Added';color:#e7c57d;font-size:11px;grid-column:1/-1;text-align:right;margin-top:-4px}
 @media(max-width:600px){.booking-cart{padding:17px}.booking-cart-footer{align-items:stretch;flex-direction:column}.booking-cart-footer>button{width:100%}.booking-cart-heading h2{font-size:19px}}
@@ -293,7 +303,12 @@ document.querySelectorAll('.price-row').forEach(function(row) {
 const bookingCart = document.getElementById('bookingCart');
 const bookingCartItems = document.getElementById('bookingCartItems');
 const bookingCartTotal = document.getElementById('bookingCartTotal');
+const bookingCartJump = document.getElementById('bookingCartJump');
+const bookingCartCount = document.getElementById('bookingCartCount');
 const selectedServices = new Map();
+bookingCartJump.addEventListener('click', function() {
+  bookingCart.scrollIntoView({behavior:'smooth', block:'center'});
+});
 function serviceDetails(row) {
   const name = row.querySelector('span').textContent.trim();
   const price = row.querySelector('strong') ? row.querySelector('strong').textContent.trim() : '';
@@ -323,6 +338,8 @@ function renderBookingCart() {
   });
   bookingCartTotal.textContent = '$' + total.toFixed(2).replace(/\.00$/, '');
   bookingCart.hidden = selectedServices.size === 0;
+  bookingCartCount.textContent = String(selectedServices.size);
+  bookingCartJump.hidden = selectedServices.size === 0;
 }
 function toggleService(row) {
   const item = serviceDetails(row);

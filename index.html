@@ -247,22 +247,25 @@ a:focus-visible,button:focus-visible{outline:3px solid #e4c77f;outline-offset:3p
 <footer><div class="footer-brand">Noir Beauty Lounge &amp; Spa</div><div>Beauty &amp; wellness for everyone</div><p>© <span id="year">2026</span> Noir Beauty Lounge &amp; Spa</p></footer>
 
 <style>
-.booking-confirm-backdrop{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(20,16,14,.68);backdrop-filter:blur(4px)}
+.booking-confirm-backdrop{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(12,8,7,.78);backdrop-filter:blur(6px)}
 .booking-confirm-backdrop.is-visible{display:flex}
-.booking-confirm-dialog{width:min(100%,420px);padding:30px 26px;background:#fffaf6;border:1px solid #d8c5b8;border-radius:18px;box-shadow:0 20px 70px #0005;text-align:center;color:#49372f}
-.booking-confirm-dialog h3{margin:0 0 10px;font-size:20px;letter-spacing:.08em;text-transform:uppercase;color:#6f5142}
-.booking-confirm-dialog p{margin:0 0 22px;line-height:1.6;font-size:15px}
-.booking-confirm-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.booking-confirm-actions button{border:0;border-radius:999px;padding:12px 19px;font:inherit;font-size:14px;cursor:pointer}
-.booking-confirm-yes{background:#6f5142;color:#fff}
-.booking-confirm-no{background:#eee5df;color:#49372f}
+.booking-confirm-dialog{width:min(100%,460px);padding:34px 30px;background:#17110f;border:1px solid #d7ad83;border-radius:20px;box-shadow:0 24px 80px #000a;text-align:center;color:#fff8f1}
+.booking-confirm-dialog h3{margin:0 0 16px;font-family:Arial,sans-serif;font-size:clamp(21px,5vw,25px);font-weight:700;letter-spacing:.025em;text-transform:none;color:#f2c99f;line-height:1.3}
+.booking-confirm-dialog p{margin:0 0 26px;font-family:Arial,sans-serif;color:#fff8f1;font-weight:500;line-height:1.7;font-size:clamp(16px,3.8vw,18px)}
+.booking-confirm-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.booking-confirm-actions button{border:0;border-radius:999px;padding:14px 22px;min-width:145px;font-family:Arial,sans-serif;font-weight:700;font-size:15px;cursor:pointer;line-height:1.35}
+.booking-confirm-yes{background:#e0b68c;color:#211815}
+.booking-confirm-no{background:#fff8f1;color:#33251f}
+.booking-confirm-actions button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.booking-confirm-actions button:focus-visible{outline:3px solid #f2c99f;outline-offset:4px}
+@media(max-width:480px){.booking-confirm-dialog{padding:29px 20px}.booking-confirm-actions{flex-direction:column}.booking-confirm-actions button{width:100%}}
 .booking-confirm-actions button:focus-visible{outline:2px solid #9a7969;outline-offset:3px}
 .offer-book-btn{display:block;width:100%;margin-top:15px;padding:13px 20px;border:0;border-radius:999px;background:#6f5142;color:#fff;font:inherit;font-size:14px;letter-spacing:.06em;cursor:pointer;transition:background .2s,transform .2s}.offer-book-btn:hover{background:#543d32;transform:translateY(-1px)}.offer-book-btn:focus-visible{outline:2px solid #9a7969;outline-offset:3px}
 </style>
 <div class="booking-confirm-backdrop" id="bookingConfirm" role="dialog" aria-modal="true" aria-labelledby="bookingConfirmTitle" aria-describedby="bookingConfirmText">
   <div class="booking-confirm-dialog">
     <h3 id="bookingConfirmTitle">Continue to WhatsApp?</h3>
-    <p id="bookingConfirmText">Are you sure you want to continue to WhatsApp to book this service?</p>
+    <p id="bookingConfirmText">Would you like to book this service through WhatsApp?</p>
     <div class="booking-confirm-actions">
       <button type="button" class="booking-confirm-yes" id="bookingConfirmYes">Yes, go to WhatsApp</button>
       <button type="button" class="booking-confirm-no" id="bookingConfirmNo">Cancel</button>
@@ -287,7 +290,7 @@ function askBeforeBooking(row) {
   const message = "Hello Noir Beauty Lounge & Spa! I'd like to book: " + service + (price ? " (" + price + ")" : "") + ".";
   pendingBookingUrl = "https://wa.me/96170425503?text=" + encodeURIComponent(message);
   lastBookingTrigger = row;
-  bookingConfirmText.textContent = 'Please confirm you want to continue to WhatsApp to book ' + service + (price ? ' (' + price + ')' : '') + '.';
+  bookingConfirmText.textContent = 'Would you like to book ' + service + (price ? ' (' + price + ')' : '') + ' through WhatsApp?';
   bookingConfirm.classList.add('is-visible');
   bookingConfirmYes.focus();
 }
@@ -308,7 +311,7 @@ document.querySelectorAll('.price-row').forEach(function(row) {
 function askForWhatsAppConfirmation(message, description, trigger) {
   pendingBookingUrl = 'https://wa.me/96170425503?text=' + encodeURIComponent(message);
   lastBookingTrigger = trigger;
-  bookingConfirmText.textContent = 'Please confirm you want to continue to WhatsApp to ' + description + '.';
+  bookingConfirmText.textContent = 'Would you like to ' + description + ' through WhatsApp?';
   bookingConfirm.classList.add('is-visible');
   bookingConfirmYes.focus();
 }
@@ -328,7 +331,7 @@ document.getElementById('bookLaserOffer').addEventListener('click', function() {
   const message = "Hello Noir Beauty Lounge & Spa! I'd like to book: " + service + " (" + price + ").";
   pendingBookingUrl = 'https://wa.me/96170425503?text=' + encodeURIComponent(message);
   lastBookingTrigger = this;
-  bookingConfirmText.textContent = 'Are you sure you want to continue to WhatsApp to book the Special Laser Offer ($50)?';
+  bookingConfirmText.textContent = 'Would you like to book the Special Laser Offer ($50) through WhatsApp?';
   bookingConfirm.classList.add('is-visible');
   bookingConfirmYes.focus();
 });
